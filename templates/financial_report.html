@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PUCSR Finance Receipt Report</title>
+    <style>
+        table, th, td {
+            padding: 2px;
+            margin: 0;
+            line-height: 1.0;
+        }
+        tr {
+            height: 40px;
+        }
+        body, h1, h2, h3, p {
+            font-size: 9pt;
+            font-family: Arial, sans-serif;
+            line-height: 1.0;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #dddddd; text-align: left; padding: 7px; }
+        th { background-color: #f2f2f2; }
+        h1, h2, h3, h4, h5, h6 {
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .subtotal { background-color: #f9f9f9; }
+        .total { background-color: #e2e2e2; font-weight: bold; }
+        .numeric { text-align: right; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>PUCSR Finance Receipt Report</h1>
+        <p>Term ID: {{ term_id }}</p>
+        <p>Report for: {{ report_month }}/{{ report_year }}</p>
+        <p>Report Run Date: {{ report_run_date }}</p>
+    </header>
+{% for date, receivers in daily_data.items() %}
+    <h2>Date: {{ date.strftime('%Y-%m-%d') }}</h2>
+    {% for receiver_id, receiver_info in receivers.items() %}
+        <h3>Receiver: {{ receiver_dict[receiver_id] | default('Unknown Receiver') }}</h3>
+        <table>
+            <tr>
+                <th>Receiver</th>
+                <th>Count of Records</th>
+                <th class="numeric">Net Amount</th>
+                <th class="numeric">Net Discount</th>
+                <th class="numeric">Late Fee</th>
+            </tr>
+            <tr>
+                <td>{{ receiver_dict[receiver_id] }}</td>
+                <td class="numeric">{{ receiver_info.daily_subtotal.count }}</td>
+                <td class="numeric">{{ receiver_info.daily_subtotal.net_amount }}</td>
+                <td class="numeric">{{ receiver_info.daily_subtotal.net_discount }}</td>
+                <td class="numeric">{{ receiver_info.daily_subtotal.late_fee }}</td>
+            </tr>
+        </table>
+        {% for program_id, details in receiver_info.items() if program_id != 'daily_subtotal' %}
+            <h4>Program: {{ program_dict[program_id] | default('Unknown Program') }}</h4>
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Receipt No</th>
+                    <th class="numeric">Net Amount</th>
+                    <th class="numeric">Net Discount</th>
+                    <th class="numeric">Late Fee</th>
+                </tr>
+                {% for transaction in details.transactions %}
+                <tr>
+                    <td>{{ transaction.id }}</td>
+                    <td>{{ transaction.name }}</td>
+                    <td>{{ transaction.receipt_no }}</td>
+                    <td class="numeric">{{ transaction.net_amount }}</td>
+                    <td class="numeric">{{ transaction.net_discount }}</td>
+                    <td class="numeric">{{ transaction.late_fee }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="subtotal">
+                    <td colspan="3">Subtotal</td>
+                    <td class="numeric">{{ details.subtotal.net_amount }}</td>
+                    <td class="numeric">{{ details.subtotal.net_discount }}</td>
+                    <td class="numeric">{{ details.subtotal.late_fee }}</td>
+                </tr>
+            </table>
+            <p>Count: {{ details.subtotal.count }}</p>
+        {% endfor %}
+    {% endfor %}
+{% endfor %}
+
+    <!-- Receiver totals -->
+    <h2>Grand Totals by Receiver</h2>
+    {% for receiver_id, totals in receiver_totals.items() %}
+        <h3>Total for {{ receiver_dict[receiver_id] | default('Unknown Receiver') }}:</h3>
+        <p>Net Amount: {{ totals.net_amount }}</p>
+        <p>Net Discount: {{ totals.net_discount }}</p>
+        <p>Late Fee: {{ totals.late_fee }}</p>
+    {% endfor %}
+
+    <!-- Program totals -->
+    <h2>Grand Totals by Program</h2>
+    {% for program_id, totals in program_totals.items() %}
+        <h3>Total for {{ program_dict[program_id] | default('Unknown Program') }}:</h3>
+        <p>Net Amount: {{ totals.net_amount }}</p>
+        <p>Net Discount: {{ totals.net_discount }}</p>
+        <p>Late Fee: {{ totals.late_fee }}</p>
+    {% endfor %}
+
+    <!-- Grand totals -->
+    <h2>Grand Totals</h2>
+    <p>Net Amount: {{ grand_totals.net_amount }}</p>
+    <p>Net Discount: {{ grand_totals.net_discount }}</p>
+    <p>Late Fee: {{ grand_totals.late_fee }}</p>
+</body>
+</html>

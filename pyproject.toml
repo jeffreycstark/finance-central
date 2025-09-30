@@ -1,0 +1,12 @@
+[project]
+name = "finance-central"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.13"
+dependencies = [
+    "gradio>=5.47.2",
+    "openpyxl>=3.1.5",
+    "pandas>=2.3.3",
+    "pyodbc>=5.2.0",
+    "reportlab>=4.4.4",
+]
